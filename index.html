@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Our Story ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: black;
+  color: white;
+  overflow: hidden;
+}
+
+/* SCREENS */
+.screen {
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.active {
+  display: flex;
+}
+
+/* NETFLIX INTRO */
+#netflixIntro {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.netflixText {
+  color: red;
+  font-size: 80px;
+  letter-spacing: 10px;
+}
+
+/* FADE */
+#fade {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: black;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  z-index: 200;
+}
+#fade.show {
+  opacity: 1;
+}
+
+/* HOME */
+#home {
+  background: url('IMG_2468.JPG') center/cover;
+}
+
+/* BUTTON */
+button {
+  padding: 12px 25px;
+  background: white;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* VIDEO */
+video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* CARDS */
+.cards {
+  display: flex;
+  gap: 20px;
+}
+.card {
+  width: 220px;
+  height: 140px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+/* STORY IMAGE */
+#storyImage {
+  max-width: 80%;
+  border-radius: 15px;
+  transition: opacity 1s ease;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NETFLIX -->
+<div id="netflixIntro">
+  <div class="netflixText">NETFLIX</div>
+</div>
+
+<!-- FADE OVERLAY -->
+<div id="fade"></div>
+
+<!-- AUDIO -->
+<audio id="tudum" src="intro.mp3"></audio>
+<audio id="storyMusic" loop></audio>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <h1>Our Story ❤️</h1>
+  <button onclick="start()">▶ Play</button>
+</div>
+
+<!-- TRAILER -->
+<div id="trailer" class="screen">
+  <video id="video">
+    <source src="trailer.mp4">
+  </video>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <div class="cards">
+    <div class="card" style="background-image:url('photo1.jpg')" onclick="openStory('start')">How we started</div>
+    <div class="card" style="background-image:url('photo2.jpg')" onclick="openStory('memories')">Best moments</div>
+    <div class="card" style="background-image:url('photo3.jpg')" onclick="openStory('mistake')">My mistake</div>
+    <div class="card" style="background-image:url('photo4.jpg')" onclick="openStory('feel')">What I feel now</div>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="storyScreen" class="screen">
+  <img id="storyImage">
+  <button onclick="closeStory()">Close</button>
+</div>
+
+<script>
+
+/* FADE FUNCTION */
+function fadeTransition(callback){
+  let f = document.getElementById("fade");
+  f.classList.add("show");
+
+  setTimeout(()=>{
+    callback();
+    f.classList.remove("show");
+  },600);
+}
+
+/* PLAY TUDUM */
+document.body.addEventListener("click", function playIntro() {
+  let tudum = document.getElementById("tudum");
+
+  tudum.currentTime = 2;
+  tudum.play();
+
+  // smooth fade out netflix
+  setTimeout(()=>{
+    fadeTransition(()=>{
+      document.getElementById("netflixIntro").style.display="none";
+    });
+  }, 2000);
+
+  document.body.removeEventListener("click", playIntro);
+});
+
+/* SCREEN SWITCH */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* START (SMOOTH TRANSITION TO TRAILER) */
+function start(){
+
+  fadeTransition(()=>{
+
+    let video = document.getElementById("video");
+
+    show('trailer');
+
+    video.currentTime = 0;
+    video.play();
+
+    video.onended = function(){
+      show('menu');
+    };
+
+  });
+
+}
+
+/* STORY SYSTEM */
+let slides = [], index = 0, text = "";
+let slideInterval;
+
+function openStory(type){
+
+  clearInterval(slideInterval);
+
+  let oldText = document.getElementById("storyText");
+  if(oldText) oldText.remove();
+
+  document.getElementById("storyImage").style.display = "block";
+
+  if(type=="start"){
+    slides=["start1.jpg","start2.jpg","start3.jpg","start4.jpg","start5.jpg"];
+    text="This is where everything started… I never knew you'd mean so much.. from just a hii to this that we are about to complete 15 months i just love youuuuuu sooooooooo muchhhhhhhhhh <3 .";
+    playStoryMusic("start.mp3");
+  }
+
+  if(type=="memories"){
+    slides=["mem1.jpg","mem2.jpg","mem3.jpg","mem4.jpg","mem5.jpg"];
+    text="These moments… I don’t want to lose them , everything was so good, we went to our first date , it was so unreal to have you by my side and every moment that i have spend with you was the best moments that i ever experienced, i just want to make endless memories with you pleaseee stay by my side forever TT ";
+    playStoryMusic("mem.mp3");
+  }
+
+  if(type=="mistake"){
+    slides=["mist1.jpg","mist2.jpg","mist3.jpg","mist4.jpg","mist5.jpg"];
+    text="I know I made a mistake… I should have been honest from the start , ik mene nhi btake tumhe boht hurt kiya pehle hi ye meri boht badi glti hai me manta hun and hmesha manunga but baby u are the most important person for me ,i would never cheat on you i cant even think a life with you , im sorry pooja ik im not perfect but im trying to be the best partner u can have , im sorry.";
+    playStoryMusic("mist.mp3");
+  }
+
+  if(type=="feel"){
+    slides=["feel1.jpg","feel2.jpg","feel3.jpg","feel4.jpg","feel5.jpg"];
+    text="I’m truly sorry… I miss us.. i have never been so away from you while being so close, ik mene boht glt bola tumhe and i would regret it all mmy life but i promise this will never happen again , please wapas ajao , im not able to live without you , im sorry pooja , im really really sorry , I LOVEEE YOUUU ENDLESSLYYYYY, please mujhe maaf krdo, im nothing without you , I LOVE YOU SO MUCH POOJI <3.";
+    playStoryMusic("feel.mp3");
+  }
+
+  index = 0;
+  let img = document.getElementById("storyImage");
+  img.src = slides[0];
+
+  show('storyScreen');
+
+  slideInterval = setInterval(()=>{
+    index++;
+
+    if(index < slides.length){
+      img.style.opacity=0;
+      setTimeout(()=>{
+        img.src=slides[index];
+        img.style.opacity=1;
+      },500);
+    } else {
+      clearInterval(slideInterval);
+      img.style.display="none";
+      typeText(text);
+    }
+
+  },4000);
+}
+
+/* TEXT */
+function typeText(t){
+  let box=document.createElement("div");
+  document.getElementById("storyScreen").appendChild(box);
+
+  let i=0;
+  function type(){
+    if(i<t.length){
+      box.innerHTML+=t[i++];
+      setTimeout(type,40);
+    } else {
+      setTimeout(closeStory,3000);
+    }
+  }
+  type();
+}
+
+/* MUSIC */
+function playStoryMusic(src){
+  let m=document.getElementById("storyMusic");
+  m.src=src;
+  m.play();
+}
+
+/* CLOSE */
+function closeStory(){
+  clearInterval(slideInterval);
+  document.getElementById("storyMusic").pause();
+  show('menu');
+}
+
+</script>
+
+</body>
+</html>
